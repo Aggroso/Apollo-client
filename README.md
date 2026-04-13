@@ -22,6 +22,14 @@ Python client library for **Apollo Config Service** and **OpenAPI**: typed confi
 
 ## Install
 
+Install from Git tag (recommended until PyPI publish):
+
+```bash
+pip install "apollo-config-client @ git+https://github.com/Aggroso/Apollo-client.git@v0.2.0#subdirectory=python"
+```
+
+Or install in editable mode for local development.
+
 From the repo root:
 
 ```bash
