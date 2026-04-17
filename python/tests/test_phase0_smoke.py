@@ -6,7 +6,7 @@ import apollo_client
 
 
 def test_version() -> None:
-    assert apollo_client.__version__ == "0.2.0"
+    assert apollo_client.__version__ == "0.3.0"
 
 
 def test_public_exports() -> None:
@@ -21,4 +21,8 @@ def test_public_exports() -> None:
 
 def test_openapi_exports() -> None:
     assert apollo_client.ApolloOpenAPIClient is not None
+    assert apollo_client.ApolloRuntimeClient is not None
+    assert apollo_client.ApolloAdminClient is not None
+    assert apollo_client.MutationResult is not None
+    assert apollo_client.StaticTokenProvider is not None
     assert callable(apollo_client.from_env)

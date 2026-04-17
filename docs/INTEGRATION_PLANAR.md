@@ -2,6 +2,10 @@
 
 This library fetches and parses Apollo Config Service data. It also provides full CRUD via OpenAPI for managing Apollo programmatically.
 
+**First-time setup:** [GETTING_STARTED.md](GETTING_STARTED.md) (install, all env vars, read/write/admin paths — Markdown only, no source reading required).
+
+**Staging verification and cutover:** [PLANAR_SDK_VERIFICATION.md](PLANAR_SDK_VERIFICATION.md) (live script, what to keep in Planar vs move to the SDK).
+
 ## Zero-Config Setup (Recommended)
 
 Set environment variables and let the library auto-configure:
@@ -13,6 +17,7 @@ APOLLO_OPENAPI_URL=http://portal:8070
 APOLLO_APP_ID=planar
 APOLLO_CLUSTER=default
 APOLLO_TOKEN=your-token-here
+APOLLO_PORTAL_ENV=DEV
 ```
 
 Then use `from_env()`:
@@ -112,19 +117,22 @@ Use `client.get_config("feature-flags")` then `parse_feature_flags(response.conf
 
 Vite env, `VITE_APOLLO_ENABLED`, and production throw-if-empty policy remain in frontend code. A future TypeScript package would expose only fetch/merge primitives.
 
-## Environment Variables
+## Environment variables
+
+Same as library defaults — see [**GETTING_STARTED.md**](GETTING_STARTED.md) §3. Summary:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `APOLLO_CONFIG_URL` | Yes | ConfigService base URL |
-| `APOLLO_OPENAPI_URL` | No | Portal OpenAPI base URL |
-| `APOLLO_APP_ID` | Yes | Apollo app/project ID |
-| `APOLLO_CLUSTER` | No | Cluster (default: `default`) |
-| `APOLLO_TOKEN` | No | OpenAPI token for write ops |
-| `APOLLO_ENV` | No | Environment (default: `dev`) |
+| `APOLLO_CONFIG_URL` | Yes | Config Service base URL |
+| `APOLLO_APP_ID` | Yes | Apollo app id |
+| `APOLLO_CLUSTER` | No | Cluster (default `default`) |
+| `APOLLO_TOKEN` | Often | Bearer / Portal token |
+| `APOLLO_OPENAPI_URL` | For writes / CLI | Portal OpenAPI base URL |
+| `APOLLO_PORTAL_ENV` | For env-prefixed Portal | e.g. `DEV` — admin reconcile, lock, paged items |
 
 ## References
 
+- [GETTING_STARTED.md](GETTING_STARTED.md)
 - [CONFIG_SERVICE_CONTRACT.md](CONFIG_SERVICE_CONTRACT.md)
 - [DECISIONS.md](DECISIONS.md)
 - [TESTING.md](TESTING.md)

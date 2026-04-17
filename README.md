@@ -2,18 +2,20 @@
 
 Python client library for **Apollo Config Service** and **OpenAPI**: typed config responses, multi-namespace merge, full CRUD via OpenAPI, transport (timeouts/retries, multi-base failover), typed errors, redaction, and optional Bearer auth. **Merge policy and app `Settings` lifecycle stay in your application.**
 
-**Status:** Phase 2 — Full CRUD. Version **0.2.0**.
+**Status:** Phase 2 — Full CRUD + admin/runtime tooling. Version **0.3.0**.
 
 | Doc | Description |
 |-----|-------------|
+| [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | **Start here** — install, env vars, first requests (no code reading required) |
+| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | Public API reference (all clients and types) |
+| [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) | Production integration patterns |
 | [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) | Roadmap: Phase 0–4 and adoption summary |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Binding technical decisions |
 | [docs/CONFIG_SERVICE_CONTRACT.md](docs/CONFIG_SERVICE_CONTRACT.md) | HTTP read contract |
 | [docs/OPENAPI_CONTRACT.md](docs/OPENAPI_CONTRACT.md) | OpenAPI write contract |
-| [docs/API_REFERENCE.md](docs/API_REFERENCE.md) | Public API reference |
-| [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) | Backend/ops integration patterns |
 | [docs/UPGRADING.md](docs/UPGRADING.md) | Version upgrade notes |
-| [docs/INTEGRATION_PLANAR.md](docs/INTEGRATION_PLANAR.md) | How to align with Planar backend patterns |
+| [docs/INTEGRATION_PLANAR.md](docs/INTEGRATION_PLANAR.md) | Planar backend alignment |
+| [docs/PLANAR_SDK_VERIFICATION.md](docs/PLANAR_SDK_VERIFICATION.md) | Live full-stack script + cutover checklist |
 | [docs/TESTING.md](docs/TESTING.md) | Tests, coverage, optional E2E |
 | [CHANGELOG.md](CHANGELOG.md) | Release notes |
 
@@ -25,7 +27,7 @@ Python client library for **Apollo Config Service** and **OpenAPI**: typed confi
 Install from Git tag (recommended until PyPI publish):
 
 ```bash
-pip install "apollo-config-client @ git+https://github.com/Aggroso/Apollo-client.git@v0.2.0#subdirectory=python"
+pip install "apollo-config-client @ git+https://github.com/Aggroso/Apollo-client.git@v0.3.0#subdirectory=python"
 ```
 
 Or install in editable mode for local development.
@@ -43,26 +45,31 @@ Or editable from root: `pip install -e "./python[dev]"`.
 
 ## Quick start (zero-config)
 
-**Recommended for inexperienced developers** — just set environment variables:
+**New to this library?** Use the step-by-step guide: [**docs/GETTING_STARTED.md**](docs/GETTING_STARTED.md) (install, every env var, read vs write vs admin paths—**no need to read Python source**).
+
+Minimal example — set environment variables:
 
 ```bash
-# .env
+# .env (reads + optional Portal writes)
 APOLLO_CONFIG_URL=http://localhost:8080
-APOLLO_OPENAPI_URL=http://localhost:8070
 APOLLO_APP_ID=myapp
 APOLLO_CLUSTER=default
+APOLLO_OPENAPI_URL=http://localhost:8070
 APOLLO_TOKEN=your-token-here
+APOLLO_PORTAL_ENV=DEV
 ```
 
-Then 3 lines to connect:
+Then:
 
 ```python
 from apollo_client import from_env, ApolloClient
 
-config = from_env()  # Auto-reads APOLLO_* env vars
+config = from_env()
 with ApolloClient(config) as client:
     configs = client.fetch_merged(["backend", "common", "application"])
 ```
+
+**CLI:** after install, `apollo-admin` is available (`ensure-app`, `ensure-namespace`, `sync-items`, `publish`, `rollback`). See GETTING_STARTED.
 
 ## Read configs (ConfigService)
 
@@ -83,12 +90,12 @@ with ApolloClient(config) as client:
 
 ## Full CRUD (OpenAPI)
 
-Create apps, clusters, namespaces, and release configs:
+Create apps, clusters, namespaces, and release configs. Set **`APOLLO_OPENAPI_URL`** (and for env routes **`APOLLO_PORTAL_ENV`**, e.g. `DEV`). See [GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ```python
 from apollo_client import from_env, ApolloOpenAPIClient
 
-config = from_env()
+config = from_env()  # requires APOLLO_CONFIG_URL, APOLLO_APP_ID; set APOLLO_OPENAPI_URL for Portal
 with ApolloOpenAPIClient(config) as api:
     # Create a cluster
     api.create_cluster(app_id="myapp", cluster="production")
@@ -120,23 +127,25 @@ with ApolloOpenAPIClient(config) as api:
     )
 ```
 
-## Environment Variables
+## Environment variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `APOLLO_CONFIG_URL` | Yes | ConfigService base URL (e.g. `http://localhost:8080`) |
-| `APOLLO_OPENAPI_URL` | No | Portal OpenAPI base URL (e.g. `http://localhost:8070`) |
-| `APOLLO_APP_ID` | Yes | Apollo app/project ID |
-| `APOLLO_CLUSTER` | No | Cluster name (default: `default`) |
-| `APOLLO_TOKEN` | No | OpenAPI token for write operations |
-| `APOLLO_ENV` | No | Environment (default: `dev`) |
+| `APOLLO_CONFIG_URL` | Yes (`from_env`) | Config Service base URL |
+| `APOLLO_APP_ID` | Yes (`from_env`) | Application id |
+| `APOLLO_CLUSTER` | No | Cluster (default `default`) |
+| `APOLLO_TOKEN` | No | Bearer for Config Service; also Portal if not overridden |
+| `APOLLO_OPENAPI_URL` | For writes / CLI | Portal OpenAPI base URL |
+| `APOLLO_PORTAL_ENV` | For env-prefixed Portal APIs | e.g. `DEV` — required for `ApolloAdminClient`, lock, paged items, rollback on env paths |
 
+Full table and troubleshooting: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 ## Developer documentation
 
-- Start with [docs/API_REFERENCE.md](docs/API_REFERENCE.md) for callable surfaces.
-- Use [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) for production integration patterns.
-- Check [docs/UPGRADING.md](docs/UPGRADING.md) before version upgrades.
+- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) — onboarding without reading source
+- [docs/API_REFERENCE.md](docs/API_REFERENCE.md) — all public types and methods
+- [docs/INTEGRATION_GUIDE.md](docs/INTEGRATION_GUIDE.md) — production patterns
+- [docs/UPGRADING.md](docs/UPGRADING.md) — version upgrades
 
 ## Tests and coverage
 

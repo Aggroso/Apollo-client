@@ -8,7 +8,7 @@ def create_cluster(
     transport: Transport, base_urls: tuple[str, ...], app_id: str, cluster: str
 ) -> dict:
     path = f"/openapi/v1/apps/{app_id}/clusters"
-    body = {"name": cluster}
+    body: dict[str, object] = {"name": cluster}
     return ensure_dict(
         request_json(transport, base_urls, "POST", path, operation="create_cluster", body=body)
     )

@@ -7,7 +7,7 @@ from apollo_client.transport import Transport
 def create_app(
     transport: Transport, base_urls: tuple[str, ...], app_id: str, name: str | None = None
 ) -> dict:
-    body = {"appId": app_id, "name": name or app_id}
+    body: dict[str, object] = {"appId": app_id, "name": name or app_id}
     return ensure_dict(
         request_json(
             transport, base_urls, "POST", "/openapi/v1/apps", operation="create_app", body=body

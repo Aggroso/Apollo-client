@@ -65,7 +65,7 @@ Deliver a reusable **Apollo** client (Python first) that:
 
 ## Phase 2 — Full CRUD and ease-of-use (PRIORITY)
 
-**Status:** **in progress** (current release line **0.2.0**).
+**Status:** **delivered** on release line **0.3.0** (CRUD + admin/runtime + CLI + expanded docs). Further hardening (gray release, consumer APIs) remains **Phase 3+** / gated per [PLAYBOOK_GAP_MATRIX.md](PLAYBOOK_GAP_MATRIX.md).
 
 This phase transforms the library from **read-only** to **full CRUD** capabilities, enabling inexperienced developers to manage Apollo entirely from code.
 
@@ -88,8 +88,8 @@ This phase transforms the library from **read-only** to **full CRUD** capabiliti
 # Zero-config connect (just set env vars)
 from apollo_client import from_env, ApolloOpenAPIClient
 
-client = from_env()  # Auto-reads APOLLO_* env vars
-with ApolloOpenAPIClient(client) as api:
+cfg = from_env()  # Auto-reads APOLLO_* env vars
+with ApolloOpenAPIClient(cfg) as api:
     # Create a namespace with one call
     api.create_namespace(
         app_id="myapp",
@@ -127,35 +127,40 @@ with ApolloClient(config) as client:
     # Done!
 ```
 
-### Environment Variables Supported
+### Environment variables supported (`from_env`)
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `APOLLO_CONFIG_URL` | Yes | ConfigService base URL (e.g. `http://localhost:8080`) |
+| `APOLLO_CONFIG_URL` | Yes | Config Service base URL (e.g. `http://localhost:8080`) |
 | `APOLLO_OPENAPI_URL` | No | Portal OpenAPI base URL (e.g. `http://localhost:8070`) |
 | `APOLLO_APP_ID` | Yes | Apollo app/project ID |
 | `APOLLO_CLUSTER` | No | Cluster name (default: `default`) |
-| `APOLLO_TOKEN` | No | OpenAPI token for write operations |
-| `APOLLO_ENV` | No | Environment (default: `dev`) |
+| `APOLLO_TOKEN` | No | Bearer / Portal token (see [GETTING_STARTED.md](GETTING_STARTED.md)) |
+| `APOLLO_PORTAL_ENV` | For env-prefixed Portal | e.g. `DEV` — required for admin reconcile, lock, paged items, rollback on env paths |
+
+**Onboarding:** [GETTING_STARTED.md](GETTING_STARTED.md) lists every variable and copy-paste examples (no need to read package source).
 
 ### Module Structure (Phase 2)
 
 ```
 apollo_client/
-    __init__.py           # from_env(), ApolloClient, ApolloOpenAPIClient
+    __init__.py           # from_env(), ApolloClient, ApolloOpenAPIClient, ApolloRuntimeClient, …
     config.py             # ApolloClientConfig, ApolloOpenAPIConfig
-    config_env.py        # from_env() - env var auto-discovery
-    transport.py        # Transport for both read and OpenAPI
+    config_env.py         # from_env() — env var auto-discovery
+    transport.py          # Transport (Config Service vs Portal)
+    runtime.py            # ApolloRuntimeClient (read playbook surface)
+    admin/                  # ApolloAdminClient, MutationResult, ReconcilePlan
+    token_provider.py     # Static / refreshable tokens
+    cli.py                  # apollo-admin entrypoint
     openapi/
-        __init__.py     # ApolloOpenAPIClient
-        apps.py         # App CRUD
-        clusters.py    # Cluster CRUD
-        namespaces.py  # Namespace CRUD
-        items.py       # Config item CRUD
-        releases.py   # Release operations
-        tokens.py      # Token/API key management
+        apps.py           # App CRUD
+        clusters.py       # Cluster CRUD
+        namespaces.py     # Namespace CRUD + lock
+        items.py          # Config item CRUD + pagination helpers
+        releases.py       # Release, latest, rollback
+        tokens.py       # Token/API key management
     raw/
-        configs.py      # ConfigService read
+        configs.py        # ConfigService read
     services/
         merged_config.py
         feature_flags.py

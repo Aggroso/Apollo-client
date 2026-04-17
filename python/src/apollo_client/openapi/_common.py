@@ -38,6 +38,8 @@ def request_json(
             context={**ctx, "retryable": response.status_code in (429, 502, 503, 504)},
             details=details,
         )
+    if 200 <= response.status_code < 300 and not response.text.strip():
+        return {}
     try:
         payload = response.json()
     except ValueError as exc:

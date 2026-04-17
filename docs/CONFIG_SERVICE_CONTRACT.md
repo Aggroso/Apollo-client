@@ -2,6 +2,8 @@
 
 This document describes the **read** API the Python client implements. It matches the shape used by [apolloconfig/apollo](https://github.com/apolloconfig/apollo) Config Service deployments and the Planar integration path (`GET .../configs/...`).
 
+**Using this client:** you do not need to read the Python implementation if you follow [**GETTING_STARTED.md**](GETTING_STARTED.md) (how to set `APOLLO_CONFIG_URL`, call `ApolloClient` / `ApolloRuntimeClient`, and handle errors).
+
 ## Request
 
 - **Method:** `GET`

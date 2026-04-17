@@ -23,6 +23,8 @@ def from_env(*, require_openapi: bool = False) -> ApolloClientConfig:
     openapi_url = openapi_url.strip() if openapi_url else None
     token = os.getenv('APOLLO_TOKEN')
     token = token.strip() if token else None
+    portal_env = os.getenv('APOLLO_PORTAL_ENV')
+    portal_env = portal_env.strip() if portal_env else None
 
     if require_openapi and not openapi_url:
         raise ValueError('APOLLO_OPENAPI_URL is required for OpenAPI usage')
@@ -34,6 +36,7 @@ def from_env(*, require_openapi: bool = False) -> ApolloClientConfig:
         bearer_token=token,
         openapi_base_url=openapi_url,
         openapi_token=token,
+        portal_env=portal_env,
     )
 
 

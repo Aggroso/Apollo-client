@@ -1,6 +1,10 @@
 # References
 
-Curated links for contributors implementing or extending this client. The **Planar** integration contract (URLs, namespaces, merge rules) lives in your product docs and [`DECISIONS.md`](DECISIONS.md).
+Curated links for contributors implementing or extending this client.
+
+**New integrators (including Planar):** start with [**GETTING_STARTED.md**](GETTING_STARTED.md) — you can complete a first integration using Markdown only; then use [**API_REFERENCE.md**](API_REFERENCE.md) for exact signatures.
+
+The **Planar** integration contract (URLs, namespaces, merge rules) also lives in your product docs and [`DECISIONS.md`](DECISIONS.md).
 
 ## Apollo (upstream)
 

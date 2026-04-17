@@ -1,11 +1,14 @@
 # Testing and coverage
 
+**Application developers** validating their deployment should read [**GETTING_STARTED.md**](GETTING_STARTED.md) §11 (live script) and [**PLANAR_SDK_VERIFICATION.md**](PLANAR_SDK_VERIFICATION.md). This page is for **contributors** running the automated suite.
+
 ## Layout
 
 - **Unit tests** — pure logic: models, config validation, redaction, feature-flag parsing, URL joining behavior (via transport tests).
 - **Integration tests** — [respx](https://github.com/lundberg/respx) mocks `httpx` for full stack: transport, raw `get_config`, `fetch_merged`, `ApolloClient`.
 - **OpenAPI tests** — resource CRUD calls through `ApolloOpenAPIClient` (apps, clusters, namespaces, items, releases, tokens) with mocked HTTP.
 - **Optional E2E** — `@pytest.mark.e2e` tests against a real Config Service when `APOLLO_E2E_BASE_URL` is set. Not run in default CI.
+- **Live full-stack script** — [`python/scripts/live_full_stack_scenario.py`](../python/scripts/live_full_stack_scenario.py) runs Config Service + Portal reads and optional idempotent writes in one process (see [`PLANAR_SDK_VERIFICATION.md`](PLANAR_SDK_VERIFICATION.md)).
 
 ## Commands
 

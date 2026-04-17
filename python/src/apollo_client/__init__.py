@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from apollo_client.admin.client import ApolloAdminClient
+from apollo_client.admin.models import MutationResult
 from apollo_client.config import ApolloClientConfig, ApolloOpenAPIConfig
 from apollo_client.config_env import from_env, from_env_openapi_required
 from apollo_client.errors import (
@@ -14,22 +16,28 @@ from apollo_client.models import ConfigServiceResponse
 from apollo_client.openapi.client import ApolloOpenAPIClient
 from apollo_client.raw import configs as _raw_configs
 from apollo_client.redaction import redact_sensitive
+from apollo_client.runtime import ApolloRuntimeClient
 from apollo_client.services import merged_config as _merged_config
 from apollo_client.services.feature_flags import parse_feature_flags
+from apollo_client.token_provider import StaticTokenProvider
 from apollo_client.transport import Transport
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
+    "ApolloAdminClient",
     "ApolloApiError",
     "ApolloClient",
     "ApolloClientConfig",
     "ApolloOpenAPIClient",
     "ApolloOpenAPIConfig",
     "ApolloClientError",
+    "ApolloRuntimeClient",
     "ApolloTransportError",
     "ApolloValidationError",
     "ConfigServiceResponse",
+    "MutationResult",
+    "StaticTokenProvider",
     "Transport",
     "fetch_merged",
     "get_config",

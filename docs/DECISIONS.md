@@ -19,8 +19,10 @@ This file is the source of truth for packaging, transport behavior, and tests. U
 
 ## 3. Versioning until first tag
 
-- **Current release line**: `0.2.0` — read path + OpenAPI CRUD + env helper.
+- **Current release line**: `0.3.0` — read path + OpenAPI CRUD + env helper + **`ApolloRuntimeClient`**, **`ApolloAdminClient`**, token providers, **`apollo-admin`**, env-prefixed Portal routes.
 - **Policy**: `main` remains installable; tags follow SemVer.
+
+**Integrators:** procedural onboarding is in [**GETTING_STARTED.md**](GETTING_STARTED.md) (no source dive required).
 
 ## 3a. Base URLs
 
@@ -53,13 +55,14 @@ This file is the source of truth for packaging, transport behavior, and tests. U
 
 ## 7. Authentication
 
-- **v0.1**: Optional static `Authorization: Bearer <token>` via config headers or dedicated field.
-- **Later**: Optional callable / token provider — TBD in a future DECISIONS revision.
+- **Config Service**: Optional static `Authorization: Bearer <token>` via `bearer_token` or `ApolloTokenProvider.config_service_token()`.
+- **Portal**: `openapi_token` or provider `portal_token()`; optional **`openapi_authorization_bearer=False`** for raw `Authorization: <token>` (see §14).
+- **Token provider**: `ApolloTokenProvider` protocol in `apollo_client.token_provider` — static and refresh-friendly implementations.
 
 ## 7a. OpenAPI write surface
 
 - `ApolloOpenAPIClient` is part of the primary package for write operations under `/openapi/v1/*`.
-- OpenAPI auth token is configured via `openapi_token`/`APOLLO_TOKEN`; values are redacted in errors.
+- Auth, env-prefixed paths, operator fields, and rollback semantics: see **[OPENAPI_CONTRACT.md](./OPENAPI_CONTRACT.md)** and **§14** (dual transport).
 - `from_env()` populates both read and openapi config fields.
 
 ## 8. Merge and app policy
@@ -98,3 +101,38 @@ This file is the source of truth for packaging, transport behavior, and tests. U
 ## 13. License
 
 - **SPDX**: `Apache-2.0` (aligned with [apolloconfig/apollo](https://github.com/apolloconfig/apollo) upstream).
+
+## 14. Config Service vs Portal (dual transport contract)
+
+- **Two logical surfaces**: Config Service reads (`GET /configs/...`) vs Portal OpenAPI writes (`/openapi/v1/...`). Do not assume one base URL or one retry policy for both.
+- **Configuration**: `ApolloClientConfig.base_urls` targets Config Service; `openapi_base_url` targets Portal. Optional `openapi_timeout_*`, `openapi_max_attempts`, and `openapi_retry_*` override Portal-only behavior when set; otherwise Config Service defaults apply to both for backward compatibility.
+- **Implementation**: `Transport(config, role="config"|"portal")` — Portal transport resolves auth from `openapi_token` then `bearer_token`, and honors `openapi_authorization_bearer` (when `False`, send raw `Authorization: <token>` for consumer deployments that reject a `Bearer` prefix).
+- **Correlation**: optional `correlation_header_name` + `correlation_id_supplier` add a per-request id on both roles when configured.
+- **Metrics**: optional `metrics_hook(operation, elapsed_s, success, status_code)` — no-op default; must not receive secrets.
+
+## 15. AdminService vs Portal OpenAPI
+
+- **Supported workflows** for this library are **Portal OpenAPI + Config Service** only.
+- **AdminService** and direct Portal DB scripting are **deprecated for supported workflows** in this package. An optional adapter behind the same admin facade would be **experimental** and must not be required for core tests.
+
+## 16. OpenAPI path variants (`env` prefix)
+
+- Upstream OpenAPI platform docs use **`/openapi/v1/envs/{env}/apps/{appId}/clusters/...`** for lock, items (with pagination), releases (including `releases/latest`), and rollback.
+- Legacy **`/openapi/v1/apps/{appId}/clusters/...`** (no env) remains for backward compatibility when **`portal_env` is unset** and callers omit per-method `env`.
+- When **`portal_env`** is set (or per-call `env=...`), the client uses env-prefixed paths and sends **operator identity fields** required by upstream (`releasedBy`, `dataChangeCreatedBy`, `dataChangeLastModifiedBy`, delete `operator` query param) — see [OPENAPI_CONTRACT.md](./OPENAPI_CONTRACT.md).
+
+## 17. Release approval gates (Phase H)
+
+- **Default for core library**: **out of scope** — `publish` / `release_namespace` assumes no blocking approval workflow unless explicitly integrated later. Callers with approval gates must complete approval out-of-band or extend the library after verifying endpoints on their pinned Apollo version.
+
+## 18. Concurrency on the same namespace
+
+- The library **does not** serialize concurrent writers across processes. Callers must **serialize** automation per `(app_id, cluster, namespace)` (CI mutex, queue) or handle Apollo conflicts using **stable** `operation` + HTTP status in `ApolloApiError.context` (`409`-style responses when applicable).
+
+## 19. SemVer and deprecation (split defaults)
+
+- Introducing **dual transport defaults** or flipping default OpenAPI paths to env-only is a **minor** bump when legacy shims remain for at least one release with deprecation warnings, unless the team explicitly chooses a **major** bump. Document breaking removals in [UPGRADING.md](./UPGRADING.md).
+
+## 20. Token provider refresh failures
+
+- `ApolloTokenProvider` refresh (when implemented with rotation): **bounded retries + backoff**, **fail-closed** for admin writes after exhaustion, optional **circuit-break** cooldown; **never log raw tokens** on failure (use redaction utilities).

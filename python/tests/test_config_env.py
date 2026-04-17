@@ -13,10 +13,12 @@ def test_from_env_success(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APOLLO_CLUSTER", "default")
     monkeypatch.setenv("APOLLO_OPENAPI_URL", "http://api")
     monkeypatch.setenv("APOLLO_TOKEN", "tok")
+    monkeypatch.setenv("APOLLO_PORTAL_ENV", "DEV")
     cfg = from_env()
     assert cfg.base_urls == ("http://cfg",)
     assert cfg.openapi_base_url == "http://api"
     assert cfg.openapi_token == "tok"
+    assert cfg.portal_env == "DEV"
 
 
 def test_from_env_missing_required(monkeypatch: pytest.MonkeyPatch) -> None:
